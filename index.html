@@ -1,361 +1,320 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="lv">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon HTML Battle</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Courier New', Courier, monospace;
-      user-select: none;
-    }
-
-    body {
-      background-color: #222;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
-
-    #game-container {
-      width: 600px;
-      background-color: #f8f8f8;
-      border: 6px solid #333;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Battle Arena */
-    #battle-screen {
-      position: relative;
-      height: 340px;
-      background: linear-gradient(to bottom, #87ceeb 0%, #e0f6ff 55%, #7ec850 55%, #569e32 100%);
-      padding: 20px;
-    }
-
-    /* Stat Boxes */
-    .stat-box {
-      position: absolute;
-      background: #f8f8d8;
-      border: 3px solid #333;
-      border-radius: 8px;
-      padding: 10px 14px;
-      width: 230px;
-      box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
-    }
-
-    #enemy-stats {
-      top: 20px;
-      left: 20px;
-    }
-
-    #player-stats {
-      bottom: 20px;
-      right: 20px;
-    }
-
-    .name-row {
-      display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
-
-    .hp-bar-container {
-      width: 100%;
-      height: 12px;
-      background-color: #555;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid #222;
-    }
-
-    .hp-bar {
-      height: 100%;
-      width: 100%;
-      background-color: #4caf50;
-      transition: width 0.4s ease, background-color 0.4s ease;
-    }
-
-    .hp-text {
-      text-align: right;
-      font-size: 12px;
-      margin-top: 4px;
-      font-weight: bold;
-    }
-
-    /* Sprites */
-    .sprite {
-      position: absolute;
-      width: 130px;
-      height: 130px;
-      image-rendering: pixelated;
-      transition: transform 0.15s ease;
-    }
-
-    #enemy-sprite {
-      top: 45px;
-      right: 55px;
-    }
-
-    #player-sprite {
-      bottom: 10px;
-      left: 55px;
-      width: 150px;
-      height: 150px;
-    }
-
-    /* Animations */
-    .shake {
-      animation: shake 0.3s;
-    }
-
-    @keyframes shake {
-      0% { transform: translateX(0); }
-      25% { transform: translateX(-10px); }
-      50% { transform: translateX(10px); }
-      75% { transform: translateX(-10px); }
-      100% { transform: translateX(0); }
-    }
-
-    /* Bottom Control Panel */
-    #ui-panel {
-      display: flex;
-      height: 140px;
-      border-top: 4px solid #333;
-      background-color: #2c3e50;
-    }
-
-    #dialogue-box {
-      flex: 1;
-      padding: 18px;
-      color: #fff;
-      font-size: 16px;
-      line-height: 1.4;
-      border-right: 4px solid #333;
-      display: flex;
-      align-items: center;
-    }
-
-    #moves-grid {
-      width: 280px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px;
-      background-color: #ecf0f1;
-    }
-
-    button {
-      background-color: #fff;
-      border: 2px solid #333;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background-color 0.15s;
-    }
-
-    button:hover:not(:disabled) {
-      background-color: #ffeaa7;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    #restart-btn {
-      display: none;
-      grid-column: span 2;
-      background-color: #ff7675;
-      color: white;
-      font-size: 15px;
-    }
-
-    #restart-btn:hover {
-      background-color: #d63031;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>Pokémon RPG</title>
+<style>
+  * { box-sizing: border-box; user-select: none; font-family: 'Courier New', monospace; }
+  body { background: #12121f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+  #frame { background: #2b2d42; padding: 14px; border-radius: 16px; border: 5px solid #000; }
+  #screen { position: relative; width: 640px; height: 480px; background: #000; border: 4px solid #111; overflow: hidden; }
+  canvas { display: block; image-rendering: pixelated; }
+  #hud { position: absolute; top: 8px; left: 8px; right: 8px; display: none; justify-content: space-between; font-size: 12px; font-weight: bold; }
+  .pill { background: rgba(0,0,0,0.8); border: 2px solid #fff; padding: 6px 10px; border-radius: 6px; }
+  #starter { position: absolute; inset: 0; background: linear-gradient(135deg, #1e3c72, #2a5298); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; }
+  #starter h1 { color: #ffcb05; text-shadow: 2px 2px #3b4cca; font-size: 24px; margin: 0 0 10px; }
+  .cards { display: flex; gap: 15px; margin-top: 20px; }
+  .card { background: rgba(255,255,255,0.15); border: 3px solid #fff; border-radius: 10px; padding: 12px; width: 160px; cursor: pointer; }
+  .card:hover { transform: translateY(-5px); border-color: #ffcb05; }
+  .card img { width: 96px; height: 96px; image-rendering: pixelated; }
+  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold; margin-top: 6px; }
+  .FIRE { background: #f08030; } .WATER { background: #6890f0; } .GRASS { background: #78c850; } .ELECTRIC { background: #f8d030; color: #000; } .NORMAL { background: #a8a878; }
+  #battle { position: absolute; inset: 0; display: none; flex-direction: column; z-index: 10; background: #000; }
+  #arena { position: relative; height: 320px; background: linear-gradient(to bottom, #74b9ff 0%, #dff9fb 52%, #6ab04c 52%, #badc58 100%); }
+  .sprite { position: absolute; image-rendering: pixelated; }
+  #e-sprite { width: 130px; height: 130px; top: 30px; right: 80px; }
+  #p-sprite { width: 160px; height: 160px; bottom: 10px; left: 70px; }
+  .stat { position: absolute; background: #f8f8d8; color: #111; border: 3px solid #222; border-radius: 8px; padding: 8px 12px; width: 240px; font-weight: bold; font-size: 13px; }
+  #e-box { top: 15px; left: 15px; } #p-box { bottom: 15px; right: 15px; }
+  .row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .bar { width: 100%; height: 10px; background: #555; border: 1px solid #000; border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; width: 100%; background: #2ecc71; transition: width 0.3s; }
+  .xp-bar { width: 100%; height: 5px; background: #333; margin-top: 5px; }
+  .xp-fill { height: 100%; width: 0%; background: #3498db; transition: width 0.3s; }
+  #b-ui { height: 160px; background: #2d3436; border-top: 4px solid #000; display: flex; }
+  #log { flex: 1; padding: 15px; font-size: 14px; line-height: 1.4; border-right: 4px solid #000; display: flex; align-items: center; }
+  #btns { width: 300px; padding: 10px; background: #dfe6e9; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button { font-weight: bold; font-size: 12px; background: #fff; border: 2px solid #222; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  button:hover:not(:disabled) { background: #ffeaa7; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .shake { animation: shake 0.3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+  #ball { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000; background: linear-gradient(to bottom, #e74c3c 50%, #fff 50%); top: 100px; right: 130px; display: none; z-index: 15; }
+  #hint { margin-top: 10px; font-size: 12px; color: #aaa; }
+</style>
 </head>
 <body>
-
-<div id="game-container">
-  <!-- Battle Screen -->
-  <div id="battle-screen">
-    <!-- Enemy Info -->
-    <div id="enemy-stats" class="stat-box">
-      <div class="name-row">
-        <span id="enemy-name">CHARMANDER</span>
-        <span>Lv.15</span>
-      </div>
-      <div class="hp-bar-container">
-        <div id="enemy-hp-bar" class="hp-bar"></div>
-      </div>
-      <div id="enemy-hp-text" class="hp-text">100 / 100</div>
+<div id="frame">
+  <div id="screen">
+    <div id="starter">
+      <h1>IZVĒLIES SAVU POKÉMON!</h1>
+      <div>Staigā pa garo zāli, cīnies un noķer tos visus!</div>
+      <div class="cards" id="starter-cards"></div>
     </div>
-    <img id="enemy-sprite" class="sprite" src="https://githubusercontent.com" alt="Charmander" />
-
-    <!-- Player Info -->
-    <img id="player-sprite" class="sprite" src="https://githubusercontent.com" alt="Pikachu" />
-    <div id="player-stats" class="stat-box">
-      <div class="name-row">
-        <span id="player-name">PIKACHU</span>
-        <span>Lv.15</span>
-      </div>
-      <div class="hp-bar-container">
-        <div id="player-hp-bar" class="hp-bar"></div>
-      </div>
-      <div id="player-hp-text" class="hp-text">100 / 100</div>
+    <canvas id="map" width="640" height="480"></canvas>
+    <div id="hud">
+      <div class="pill" id="h-poke"></div>
+      <div class="pill" id="h-bag"></div>
     </div>
-  </div>
-
-  <!-- Dialogue & Moves -->
-  <div id="ui-panel">
-    <div id="dialogue-box">A wild CHARMANDER appeared! What will PIKACHU do?</div>
-    <div id="moves-grid">
-      <button onclick="playerAttack(0)">THUNDERBOLT</button>
-      <button onclick="playerAttack(1)">QUICK ATTACK</button>
-      <button onclick="playerAttack(2)">IRON TAIL</button>
-      <button onclick="playerAttack(3)">ELECTRO BALL</button>
-      <button id="restart-btn" onclick="resetGame()">PLAY AGAIN</button>
+    <div id="battle">
+      <div id="arena">
+        <div id="e-box" class="stat">
+          <div class="row"><span id="e-name"></span><span id="e-lvl"></span></div>
+          <div class="bar"><div id="e-hp" class="fill"></div></div>
+          <div id="e-txt" style="text-align:right;font-size:11px;margin-top:3px"></div>
+        </div>
+        <img id="e-sprite" class="sprite">
+        <div id="ball"></div>
+        <img id="p-sprite" class="sprite">
+        <div id="p-box" class="stat">
+          <div class="row"><span id="p-name"></span><span id="p-lvl"></span></div>
+          <div class="bar"><div id="p-hp" class="fill"></div></div>
+          <div class="xp-bar"><div id="p-xp" class="xp-fill"></div></div>
+          <div id="p-txt" style="text-align:right;font-size:11px;margin-top:3px"></div>
+        </div>
+      </div>
+      <div id="b-ui">
+        <div id="log"></div>
+        <div id="btns"></div>
+      </div>
     </div>
   </div>
 </div>
+<div id="hint">WASD / BULTIŅAS: Kustība | Tumšā zāle: Savvaļas Pokémoni | Zilais krusts: PokéCenter</div>
 
 <script>
-  // Game State
-  let playerHP = 100;
-  let enemyHP = 100;
-  const maxHP = 100;
-  let isTurnBusy = false;
+const SPRITE_URL = "https://githubusercontent.com";
+const actx = new (window.AudioContext || window.webkitAudioContext)();
 
-  const playerMoves = [
-    { name: "THUNDERBOLT", minDmg: 18, maxDmg: 28 },
-    { name: "QUICK ATTACK", minDmg: 10, maxDmg: 16 },
-    { name: "IRON TAIL", minDmg: 15, maxDmg: 25 },
-    { name: "ELECTRO BALL", minDmg: 12, maxDmg: 30 }
-  ];
+function beep(f, d, t='square', dl=0) {
+  if(actx.state==='suspended') actx.resume();
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = t; o.frequency.setValueAtTime(f, actx.currentTime+dl);
+  g.gain.setValueAtTime(0.05, actx.currentTime+dl);
+  g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+dl+d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime+dl); o.stop(actx.currentTime+dl+d);
+}
 
-  const enemyMoves = [
-    { name: "EMBER", minDmg: 14, maxDmg: 22 },
-    { name: "SCRATCH", minDmg: 10, maxDmg: 16 },
-    { name: "FLAME BURST", minDmg: 18, maxDmg: 26 }
-  ];
+const DB = {
+  charmander: { id:4, name:'CHARMANDER', type:'FIRE', hp:55, atk:14, moves:[{n:'SCRATCH',t:'NORMAL',p:14},{n:'EMBER',t:'FIRE',p:19},{n:'FLAME BURST',t:'FIRE',p:25},{n:'SLASH',t:'NORMAL',p:20}] },
+  squirtle: { id:7, name:'SQUIRTLE', type:'WATER', hp:60, atk:13, moves:[{n:'TACKLE',t:'NORMAL',p:14},{n:'WATER GUN',t:'WATER',p:19},{n:'BUBBLE BEAM',t:'WATER',p:24},{n:'BITE',t:'NORMAL',p:19}] },
+  bulbasaur: { id:1, name:'BULBASAUR', type:'GRASS', hp:62, atk:13, moves:[{n:'TACKLE',t:'NORMAL',p:14},{n:'VINE WHIP',t:'GRASS',p:19},{n:'RAZOR LEAF',t:'GRASS',p:25},{n:'TAKE DOWN',t:'NORMAL',p:20}] },
+  pikachu: { id:25, name:'PIKACHU', type:'ELECTRIC', hp:50, atk:15, moves:[{n:'QUICK ATTACK',t:'NORMAL',p:14},{n:'THUNDERBOLT',t:'ELECTRIC',p:24}] },
+  pidgey: { id:16, name:'PIDGEY', type:'NORMAL', hp:45, atk:11, moves:[{n:'TACKLE',t:'NORMAL',p:12},{n:'GUST',t:'NORMAL',p:16}] },
+  growlithe: { id:58, name:'GROWLITHE', type:'FIRE', hp:55, atk:15, moves:[{n:'BITE',t:'NORMAL',p:16},{n:'FLAME WHEEL',t:'FIRE',p:21}] },
+  psyduck: { id:54, name:'PSYDUCK', type:'WATER', hp:52, atk:13, moves:[{n:'SCRATCH',t:'NORMAL',p:14},{n:'WATER PULSE',t:'WATER',p:20}] }
+};
 
-  const dialogueBox = document.getElementById("dialogue-box");
-  const moveButtons = document.querySelectorAll("#moves-grid button:not(#restart-btn)");
-  const restartBtn = document.getElementById("restart-btn");
+const EFF = { FIRE:{GRASS:2,WATER:0.5,FIRE:0.5}, WATER:{FIRE:2,GRASS:0.5,WATER:0.5}, GRASS:{WATER:2,FIRE:0.5,GRASS:0.5}, ELECTRIC:{WATER:2,GRASS:0.5,ELECTRIC:0.5} };
 
-  function getRandomDamage(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
+const MAP_STR = [
+  "1111111111111111",
+  "1300001122222201",
+  "1000001122222201",
+  "1000000000000001",
+  "1002222000111001",
+  "1002222000111001",
+  "1002222000000001",
+  "1000000002222201",
+  "1110000002222201",
+  "1222000002222201",
+  "1222000000000001",
+  "1111111111111111"
+];
 
-  function updateHealthUI() {
-    // Player HP
-    const playerPercent = Math.max(0, (playerHP / maxHP) * 100);
-    const playerBar = document.getElementById("player-hp-bar");
-    playerBar.style.width = playerPercent + "%";
-    playerBar.style.backgroundColor = getBarColor(playerPercent);
-    document.getElementById("player-hp-text").innerText = `${Math.max(0, playerHP)} / ${maxHP}`;
+let mode = 'STARTER', player, enemy, balls = 5, potions = 3, caught = 1, busy = false, pos = {x:2, y:2};
+const cvs = document.getElementById('map'), ctx = cvs.getContext('2d');
 
-    // Enemy HP
-    const enemyPercent = Math.max(0, (enemyHP / maxHP) * 100);
-    const enemyBar = document.getElementById("enemy-hp-bar");
-    enemyBar.style.width = enemyPercent + "%";
-    enemyBar.style.backgroundColor = getBarColor(enemyPercent);
-    document.getElementById("enemy-hp-text").innerText = `${Math.max(0, enemyHP)} / ${maxHP}`;
-  }
+// Render Starter Cards
+const cardsEl = document.getElementById('starter-cards');
+['charmander', 'squirtle', 'bulbasaur'].forEach(k => {
+  const p = DB[k];
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `<img src="${SPRITE_URL}${p.id}.png"><div><b>${p.name}</b></div><span class="badge ${p.type}">${p.type}</span>`;
+  div.onclick = () => start(k);
+  cardsEl.appendChild(div);
+});
 
-  function getBarColor(percent) {
-    if (percent > 50) return "#4caf50"; // Green
-    if (percent > 20) return "#ff9800"; // Yellow/Orange
-    return "#f44336"; // Red
-  }
+function makePoke(k, lvl) {
+  const b = DB[k], mhp = b.hp + lvl * 8;
+  return { id:b.id, name:b.name, type:b.type, lvl, mhp, hp:mhp, atk:b.atk + lvl*2, xp:0, nxp:lvl*35, moves:b.moves };
+}
 
-  function triggerHitAnimation(spriteId) {
-    const sprite = document.getElementById(spriteId);
-    sprite.classList.add("shake");
-    setTimeout(() => sprite.classList.remove("shake"), 300);
-  }
+function start(k) {
+  player = makePoke(k, 5);
+  document.getElementById('starter').style.display = 'none';
+  document.getElementById('hud').style.display = 'flex';
+  mode = 'WORLD';
+  beep(523, 0.1, 'sine'); beep(659, 0.15, 'sine', 0.1);
+  updateHUD(); drawMap();
+}
 
-  function toggleButtons(disabled) {
-    moveButtons.forEach(btn => btn.disabled = disabled);
-  }
+function updateHUD() {
+  document.getElementById('h-poke').innerText = `${player.name} Lv.${player.lvl} | HP: ${player.hp}/${player.mhp}`;
+  document.getElementById('h-bag').innerText = `Balls: ${balls} | Potions: ${potions} | Noķerti: ${caught}`;
+}
 
-  function playerAttack(moveIndex) {
-    if (isTurnBusy) return;
-    isTurnBusy = true;
-    toggleButtons(true);
-
-    const move = playerMoves[moveIndex];
-    const damage = getRandomDamage(move.minDmg, move.maxDmg);
-    enemyHP -= damage;
-
-    dialogueBox.innerText = `PIKACHU used ${move.name}! It dealt ${damage} damage!`;
-    triggerHitAnimation("enemy-sprite");
-    updateHealthUI();
-
-    if (enemyHP <= 0) {
-      setTimeout(() => {
-        dialogueBox.innerText = "Wild CHARMANDER fainted! You win!";
-        endGame();
-      }, 1000);
-      return;
+function drawMap() {
+  for(let r=0; r<12; r++) {
+    for(let c=0; c<16; c++) {
+      const t = MAP_STR[r][c], x = c*40, y = r*40;
+      ctx.fillStyle = '#88d468'; ctx.fillRect(x, y, 40, 40);
+      if(t === '1') {
+        ctx.fillStyle = '#2d6a4f'; ctx.beginPath(); ctx.arc(x+20, y+18, 16, 0, 7); ctx.fill();
+        ctx.fillStyle = '#1b4332'; ctx.fillRect(x+15, y+28, 10, 10);
+      } else if(t === '2') {
+        ctx.fillStyle = '#40916c'; ctx.fillRect(x+3, y+3, 34, 34);
+        ctx.fillStyle = '#2d6a4f'; ctx.fillRect(x+9, y+10, 4, 15); ctx.fillRect(x+18, y+8, 4, 17); ctx.fillRect(x+27, y+11, 4, 14);
+      } else if(t === '3') {
+        ctx.fillStyle = '#3498db'; ctx.fillRect(x+2, y+2, 36, 36);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x+17, y+8, 6, 24); ctx.fillRect(x+8, y+17, 24, 6);
+      }
     }
-
-    // Enemy Turn after delay
-    setTimeout(enemyTurn, 1400);
   }
-
-  function enemyTurn() {
-    const move = enemyMoves[Math.floor(Math.random() * enemyMoves.length)];
-    const damage = getRandomDamage(move.minDmg, move.maxDmg);
-    playerHP -= damage;
-
-    dialogueBox.innerText = `Wild CHARMANDER used ${move.name}! It dealt ${damage} damage!`;
-    triggerHitAnimation("player-sprite");
-    updateHealthUI();
-
-    if (playerHP <= 0) {
-      setTimeout(() => {
-        dialogueBox.innerText = "PIKACHU fainted! You blacked out!";
-        endGame();
-      }, 1000);
-      return;
-    }
-
-    setTimeout(() => {
-      dialogueBox.innerText = "What will PIKACHU do?";
-      isTurnBusy = false;
-      toggleButtons(false);
-    }, 1200);
-  }
-
-  function endGame() {
-    moveButtons.forEach(btn => btn.style.display = "none");
-    restartBtn.style.display = "block";
-  }
-
-  function resetGame() {
-    playerHP = maxHP;
-    enemyHP = maxHP;
-    isTurnBusy = false;
-    updateHealthUI();
-
-    restartBtn.style.display = "none";
-    moveButtons.forEach(btn => {
-      btn.style.display = "block";
-      btn.disabled = false;
-    });
-    dialogueBox.innerText = "A wild CHARMANDER appeared! What will PIKACHU do?";
-  }
-</script>
-
-</body>
-</html>
+  const px = pos.x*40, py = pos.y*40;
+Izmantojiet kodu piesardzīgi.
+ctx.fillStyle = '#e74c3c'; ctx.fillRect(px+10, py+16, 20, 16);
+ctx.fillStyle = '#ffeaa7'; ctx.fillRect(px+11, py+5, 18, 13);
+ctx.fillStyle = '#c0392b'; ctx.fillRect(px+10, py+3, 20, 6);
+ctx.fillStyle = '#000'; ctx.fillRect(px+14, py+11, 3, 3); ctx.fillRect(px+23, py+11, 3, 3);
+}
+window.addEventListener('keydown', e => {
+if(mode !== 'WORLD') return;
+let nx = pos.x, ny = pos.y;
+if(e.key==='ArrowUp'||e.key==='w'||e.key==='W') ny--;
+else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S') ny++;
+else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') nx--;
+else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') nx++;
+else return;
+if(MAP_STR[ny] && MAP_STR[ny][nx] && MAP_STR[ny][nx] !== '1') {
+pos.x = nx; pos.y = ny; beep(130, 0.04, 'triangle'); drawMap();
+if(MAP_STR[ny][nx] === '3') {
+player.hp = player.mhp; balls = Math.max(balls, 5); potions = Math.max(potions, 3);
+beep(600, 0.15, 'sine'); updateHUD();
+} else if(MAP_STR[ny][nx] === '2' && Math.random() < 0.28) {
+startBattle();
+}
+}
+});
+function startBattle() {
+mode = 'BATTLE'; busy = false;
+beep(300, 0.08, 'sawtooth', 0); beep(450, 0.12, 'sawtooth', 0.08);
+const pool = Object.keys(DB);
+const rk = pool[Math.floor(Math.random()*pool.length)];
+enemy = makePoke(rk, Math.max(2, player.lvl + Math.floor(Math.random()*3) - 1));
+document.getElementById('p-name').innerText = player.name;
+document.getElementById('p-lvl').innerText = 'Lv.' + player.lvl;
+document.getElementById('p-sprite').src = SPRITE_URL + "back/" + player.id + ".png";
+document.getElementById('e-name').innerText = enemy.name;
+document.getElementById('e-lvl').innerText = 'Lv.' + enemy.lvl;
+document.getElementById('e-sprite').src = SPRITE_URL + enemy.id + ".png";
+document.getElementById('battle').style.display = 'flex';
+updateBars(); setLog(Parādījās savvaļas ${enemy.name} (Lv.${enemy.lvl})!); mainMenu();
+}
+function updateBars() {
+const pp = Math.max(0, player.hp/player.mhp100), ep = Math.max(0, enemy.hp/enemy.mhp100);
+const pb = document.getElementById('p-hp'), eb = document.getElementById('e-hp');
+pb.style.width = pp+'%'; pb.style.background = pp>50?'#2ecc71':pp>20?'#f39c12':'#e74c3c';
+eb.style.width = ep+'%'; eb.style.background = ep>50?'#2ecc71':ep>20?'#f39c12':'#e74c3c';
+document.getElementById('p-xp').style.width = Math.min(100, player.xp/player.nxp*100)+'%';
+document.getElementById('p-txt').innerText = ${Math.max(0,player.hp)} / ${player.mhp};
+document.getElementById('e-txt').innerText = ${Math.max(0,enemy.hp)} / ${enemy.mhp};
+}
+function setLog(t) { document.getElementById('log').innerText = t; }
+function setDis(d) { document.querySelectorAll('#btns button').forEach(b=>b.disabled=d); }
+function mainMenu() {
+document.getElementById('btns').innerHTML =  <button onclick="movesMenu()">CĪNĪTIES</button> <button onclick="catchPoke()">POKÉBALL (${balls})</button> <button onclick="healPoke()">POTION (${potions})</button> <button onclick="runBattle()">BĒGT</button>;
+}
+function movesMenu() {
+if(busy) return;
+const b = document.getElementById('btns'); b.innerHTML = '';
+player.moves.forEach((m, i) => {
+const btn = document.createElement('button');
+btn.innerHTML = <span>${m.n}</span><span class="badge ${m.t}">${m.t}</span>;
+btn.onclick = () => attack(i);
+b.appendChild(btn);
+});
+}
+function attack(i) {
+if(busy) return; busy = true; mainMenu(); setDis(true);
+const m = player.moves[i], mult = (EFF[m.t] && EFF[m.t][enemy.type]) || 1;
+const dmg = Math.max(2, Math.round((m.p + player.atk*0.6) * mult * (0.85 + Math.random()*0.3)));
+enemy.hp -= dmg;
+const es = document.getElementById('e-sprite');
+es.classList.add('shake'); setTimeout(()=>es.classList.remove('shake'), 300);
+beep(mult>1?450:150, 0.15, 'sawtooth');
+updateBars();
+setLog(${player.name} izmantoja ${m.n}! (-${dmg} HP)${mult>1?' SUPER EFEKTĪVI!':''});
+if(enemy.hp <= 0) setTimeout(winBattle, 1200);
+else setTimeout(enemyAttack, 1400);
+}
+function enemyAttack() {
+const m = enemy.moves[Math.floor(Math.random()enemy.moves.length)];
+const mult = (EFF[m.t] && EFF[m.t][player.type]) || 1;
+const dmg = Math.max(2, Math.round((m.p + enemy.atk0.5) * mult * (0.85 + Math.random()*0.3)));
+player.hp -= dmg;
+const ps = document.getElementById('p-sprite');
+ps.classList.add('shake'); setTimeout(()=>ps.classList.remove('shake'), 300);
+beep(120, 0.15, 'square');
+updateBars();
+setLog(Savvaļas ${enemy.name} izmantoja ${m.n}! (-${dmg} HP));
+if(player.hp <= 0) {
+setTimeout(() => {
+setLog(${player.name} zaudēja samaņu! Atgriezies PokéCenter...);
+setTimeout(() => { player.hp = player.mhp; pos = {x:2,y:2}; endBattle(); }, 1500);
+}, 1200);
+} else {
+setTimeout(() => { setLog(Ko darīs ${player.name}?); busy = false; setDis(false); }, 1300);
+}
+}
+function catchPoke() {
+if(busy) return;
+if(balls <= 0) { setLog('Nav Pokéball! Aizej uz zilo krustu.'); return; }
+busy = true; setDis(true); balls--;
+const chance = Math.min(0.95, (1 - (enemy.hp/enemy.mhp)*0.75) + 0.15);
+setLog(Tu meti Pokéball uz ${enemy.name}...);
+const ball = document.getElementById('ball'); ball.style.display = 'block';
+setTimeout(() => {
+ball.style.display = 'none';
+if(Math.random() < chance) {
+caught++; beep(700, 0.25, 'triangle');
+setLog(Apsveicam! ${enemy.name} tika NOĶERTS!);
+setTimeout(endBattle, 1500);
+} else {
+setLog(${enemy.name} izlauzās!);
+setTimeout(enemyAttack, 1200);
+}
+}, 900);
+}
+function healPoke() {
+if(busy) return;
+if(potions <= 0) { setLog('Nav Potion!'); return; }
+if(player.hp >= player.mhp) { setLog('Dzīvība jau ir pilna!'); return; }
+busy = true; setDis(true); potions--;
+player.hp = Math.min(player.mhp, player.hp + 35);
+beep(550, 0.2, 'sine'); updateBars();
+setLog('Tu izmantoji Potion! (+35 HP)');
+setTimeout(enemyAttack, 1200);
+}
+function runBattle() {
+if(busy) return; busy = true;
+setLog('Tu aizbēgi no cīņas!');
+setTimeout(endBattle, 800);
+}
+function winBattle() {
+const xp = enemy.lvl * 20; player.xp += xp;
+let msg = ${enemy.name} uzvarēts! (+${xp} XP);
+if(player.xp >= player.nxp) {
+player.lvl++; player.xp -= player.nxp; player.nxp = player.lvl * 35;
+player.mhp += 10; player.hp = player.mhp; player.atk += 3;
+msg +=  LĪMENIS PAAUGSTINĀTS uz Lv.${player.lvl}!;
+}
+beep(650, 0.25, 'triangle'); updateBars(); setLog(msg);
+setTimeout(endBattle, 1700);
+}
+function endBattle() {
+document.getElementById('battle').style.display = 'none';
+mode = 'WORLD'; busy = false; updateHUD(); drawMap();
+}
