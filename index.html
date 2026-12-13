@@ -1,11 +1,361 @@
-<html>
-<head lang="en">
-    <meta charset="UTF-8">
-    <title>HTML5 Canvas Pokemon Game</title>
-    <script src="https://code.jquery.com/jquery-1.9.1.js"></script>
-    <script src="canvas.pokemon.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon HTML Battle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none;
+    }
+
+    body {
+      background-color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #game-container {
+      width: 600px;
+      background-color: #f8f8f8;
+      border: 6px solid #333;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Battle Arena */
+    #battle-screen {
+      position: relative;
+      height: 340px;
+      background: linear-gradient(to bottom, #87ceeb 0%, #e0f6ff 55%, #7ec850 55%, #569e32 100%);
+      padding: 20px;
+    }
+
+    /* Stat Boxes */
+    .stat-box {
+      position: absolute;
+      background: #f8f8d8;
+      border: 3px solid #333;
+      border-radius: 8px;
+      padding: 10px 14px;
+      width: 230px;
+      box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+    }
+
+    #enemy-stats {
+      top: 20px;
+      left: 20px;
+    }
+
+    #player-stats {
+      bottom: 20px;
+      right: 20px;
+    }
+
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .hp-bar-container {
+      width: 100%;
+      height: 12px;
+      background-color: #555;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #222;
+    }
+
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      background-color: #4caf50;
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    .hp-text {
+      text-align: right;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    /* Sprites */
+    .sprite {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      image-rendering: pixelated;
+      transition: transform 0.15s ease;
+    }
+
+    #enemy-sprite {
+      top: 45px;
+      right: 55px;
+    }
+
+    #player-sprite {
+      bottom: 10px;
+      left: 55px;
+      width: 150px;
+      height: 150px;
+    }
+
+    /* Animations */
+    .shake {
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-10px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Bottom Control Panel */
+    #ui-panel {
+      display: flex;
+      height: 140px;
+      border-top: 4px solid #333;
+      background-color: #2c3e50;
+    }
+
+    #dialogue-box {
+      flex: 1;
+      padding: 18px;
+      color: #fff;
+      font-size: 16px;
+      line-height: 1.4;
+      border-right: 4px solid #333;
+      display: flex;
+      align-items: center;
+    }
+
+    #moves-grid {
+      width: 280px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      background-color: #ecf0f1;
+    }
+
+    button {
+      background-color: #fff;
+      border: 2px solid #333;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #ffeaa7;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #restart-btn {
+      display: none;
+      grid-column: span 2;
+      background-color: #ff7675;
+      color: white;
+      font-size: 15px;
+    }
+
+    #restart-btn:hover {
+      background-color: #d63031;
+    }
+  </style>
 </head>
 <body>
-    <canvas id="canvas" width="460" height="460"></canvas>
+
+<div id="game-container">
+  <!-- Battle Screen -->
+  <div id="battle-screen">
+    <!-- Enemy Info -->
+    <div id="enemy-stats" class="stat-box">
+      <div class="name-row">
+        <span id="enemy-name">CHARMANDER</span>
+        <span>Lv.15</span>
+      </div>
+      <div class="hp-bar-container">
+        <div id="enemy-hp-bar" class="hp-bar"></div>
+      </div>
+      <div id="enemy-hp-text" class="hp-text">100 / 100</div>
+    </div>
+    <img id="enemy-sprite" class="sprite" src="https://githubusercontent.com" alt="Charmander" />
+
+    <!-- Player Info -->
+    <img id="player-sprite" class="sprite" src="https://githubusercontent.com" alt="Pikachu" />
+    <div id="player-stats" class="stat-box">
+      <div class="name-row">
+        <span id="player-name">PIKACHU</span>
+        <span>Lv.15</span>
+      </div>
+      <div class="hp-bar-container">
+        <div id="player-hp-bar" class="hp-bar"></div>
+      </div>
+      <div id="player-hp-text" class="hp-text">100 / 100</div>
+    </div>
+  </div>
+
+  <!-- Dialogue & Moves -->
+  <div id="ui-panel">
+    <div id="dialogue-box">A wild CHARMANDER appeared! What will PIKACHU do?</div>
+    <div id="moves-grid">
+      <button onclick="playerAttack(0)">THUNDERBOLT</button>
+      <button onclick="playerAttack(1)">QUICK ATTACK</button>
+      <button onclick="playerAttack(2)">IRON TAIL</button>
+      <button onclick="playerAttack(3)">ELECTRO BALL</button>
+      <button id="restart-btn" onclick="resetGame()">PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Game State
+  let playerHP = 100;
+  let enemyHP = 100;
+  const maxHP = 100;
+  let isTurnBusy = false;
+
+  const playerMoves = [
+    { name: "THUNDERBOLT", minDmg: 18, maxDmg: 28 },
+    { name: "QUICK ATTACK", minDmg: 10, maxDmg: 16 },
+    { name: "IRON TAIL", minDmg: 15, maxDmg: 25 },
+    { name: "ELECTRO BALL", minDmg: 12, maxDmg: 30 }
+  ];
+
+  const enemyMoves = [
+    { name: "EMBER", minDmg: 14, maxDmg: 22 },
+    { name: "SCRATCH", minDmg: 10, maxDmg: 16 },
+    { name: "FLAME BURST", minDmg: 18, maxDmg: 26 }
+  ];
+
+  const dialogueBox = document.getElementById("dialogue-box");
+  const moveButtons = document.querySelectorAll("#moves-grid button:not(#restart-btn)");
+  const restartBtn = document.getElementById("restart-btn");
+
+  function getRandomDamage(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function updateHealthUI() {
+    // Player HP
+    const playerPercent = Math.max(0, (playerHP / maxHP) * 100);
+    const playerBar = document.getElementById("player-hp-bar");
+    playerBar.style.width = playerPercent + "%";
+    playerBar.style.backgroundColor = getBarColor(playerPercent);
+    document.getElementById("player-hp-text").innerText = `${Math.max(0, playerHP)} / ${maxHP}`;
+
+    // Enemy HP
+    const enemyPercent = Math.max(0, (enemyHP / maxHP) * 100);
+    const enemyBar = document.getElementById("enemy-hp-bar");
+    enemyBar.style.width = enemyPercent + "%";
+    enemyBar.style.backgroundColor = getBarColor(enemyPercent);
+    document.getElementById("enemy-hp-text").innerText = `${Math.max(0, enemyHP)} / ${maxHP}`;
+  }
+
+  function getBarColor(percent) {
+    if (percent > 50) return "#4caf50"; // Green
+    if (percent > 20) return "#ff9800"; // Yellow/Orange
+    return "#f44336"; // Red
+  }
+
+  function triggerHitAnimation(spriteId) {
+    const sprite = document.getElementById(spriteId);
+    sprite.classList.add("shake");
+    setTimeout(() => sprite.classList.remove("shake"), 300);
+  }
+
+  function toggleButtons(disabled) {
+    moveButtons.forEach(btn => btn.disabled = disabled);
+  }
+
+  function playerAttack(moveIndex) {
+    if (isTurnBusy) return;
+    isTurnBusy = true;
+    toggleButtons(true);
+
+    const move = playerMoves[moveIndex];
+    const damage = getRandomDamage(move.minDmg, move.maxDmg);
+    enemyHP -= damage;
+
+    dialogueBox.innerText = `PIKACHU used ${move.name}! It dealt ${damage} damage!`;
+    triggerHitAnimation("enemy-sprite");
+    updateHealthUI();
+
+    if (enemyHP <= 0) {
+      setTimeout(() => {
+        dialogueBox.innerText = "Wild CHARMANDER fainted! You win!";
+        endGame();
+      }, 1000);
+      return;
+    }
+
+    // Enemy Turn after delay
+    setTimeout(enemyTurn, 1400);
+  }
+
+  function enemyTurn() {
+    const move = enemyMoves[Math.floor(Math.random() * enemyMoves.length)];
+    const damage = getRandomDamage(move.minDmg, move.maxDmg);
+    playerHP -= damage;
+
+    dialogueBox.innerText = `Wild CHARMANDER used ${move.name}! It dealt ${damage} damage!`;
+    triggerHitAnimation("player-sprite");
+    updateHealthUI();
+
+    if (playerHP <= 0) {
+      setTimeout(() => {
+        dialogueBox.innerText = "PIKACHU fainted! You blacked out!";
+        endGame();
+      }, 1000);
+      return;
+    }
+
+    setTimeout(() => {
+      dialogueBox.innerText = "What will PIKACHU do?";
+      isTurnBusy = false;
+      toggleButtons(false);
+    }, 1200);
+  }
+
+  function endGame() {
+    moveButtons.forEach(btn => btn.style.display = "none");
+    restartBtn.style.display = "block";
+  }
+
+  function resetGame() {
+    playerHP = maxHP;
+    enemyHP = maxHP;
+    isTurnBusy = false;
+    updateHealthUI();
+
+    restartBtn.style.display = "none";
+    moveButtons.forEach(btn => {
+      btn.style.display = "block";
+      btn.disabled = false;
+    });
+    dialogueBox.innerText = "A wild CHARMANDER appeared! What will PIKACHU do?";
+  }
+</script>
+
 </body>
 </html>
